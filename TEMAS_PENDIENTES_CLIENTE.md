@@ -54,3 +54,19 @@ Este documento concentra los puntos técnicos o operativos que requieren decisi�
 **Qué coordinar:**
 - Confirmar el despliegue en Vercel (`www.lugare.mx`) con los últimos cambios de `main` (Finanzas, Retenciones Excel y galería de fotos en web).
 - Definir cuándo se generan y suben los nuevos binarios de `ios-user`, `android-user`, `ios-host` y `android-host` a App Store Connect y Google Play Console para liberar las correcciones móviles.
+
+---
+
+## 6. Envío de mensajes / notificaciones push a usuarios y anfitriones
+
+**Contexto:** Actualmente la app solo cuenta con notificaciones internas (*in-app*) mediante la tabla `notifications` de Supabase (visibles dentro de la app cuando está abierta, no en la pantalla bloqueada del teléfono).
+
+**Opciones a definir con el cliente:**
+1. **Opción simple (in-app desde el tablero Admin, sin tiendas):**
+   - Agregar una pantalla en el Admin para enviar avisos a *Todos*, *Usuarios*, *Anfitriones* o un usuario específico usando la tabla `notifications` existente.
+   - No requiere OneSignal, Firebase ni nueva versión en App Store / Google Play, pero solo se ve cuando el usuario abre la app.
+2. **Opción push nativo real (pantalla bloqueada / app cerrada):**
+   - **Con OneSignal (más rápida para campañas):** conectar el SDK de OneSignal en Capacitor y enviar campañas desde el panel web de OneSignal o vía Edge Function desde el Admin.
+   - **Sin OneSignal (`@capacitor/push-notifications` + Firebase FCM):** guardar tokens en Supabase y enviar desde Edge Function.
+   - **Requisitos obligatorios en ambos casos:** clave `.p8` de APNs (*Apple Developer*), proyecto Firebase con `google-services.json` y **subir nueva versión compilada a App Store y Google Play**.
+
